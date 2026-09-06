@@ -10,7 +10,7 @@ import admin from "firebase-admin"
 // Represents the exact payload sent by the Supabase Database Webhook
 interface WebhookPayload {
   type: 'INSERT' | 'UPDATE' | 'DELETE';
-  table: string; 
+  table: string;
   record: NotificationRecord;
   schema: string;
   old_record: null | NotificationRecord;
@@ -19,9 +19,9 @@ interface WebhookPayload {
 // Represents the structure of a row in your 'notifications' table
 interface NotificationRecord {
   id: string;
-  profile_id: string; // The target user receiving the push
+  profile_id: string; 
   title: string;
-  content: string; // Represents the body/message
+  content: string; 
   notification_type?: string;
   project_id?: string;
   actor_id?: string;
@@ -50,9 +50,15 @@ if (!serviceAccountEnv) {
 }
 
 // 2. Initialize Postgres Connection Pool
-// Kept outside Deno.serve so the connection pool is reused across webhook triggers
+// Configured specifically for Supavisor (Port 6543) in a serverless environment
 const dbUrl = Deno.env.get('DATABASE_URL')
-const sql = dbUrl ? postgres(dbUrl, { prepare: false }) : null;
+const sql = dbUrl ? postgres(dbUrl, { 
+  prepare: false,   
+  ssl: 'require',   
+  max: 5,           
+  idle_timeout: 10,
+  connect_timeout: 10
+}) : null;
 
 /**
  * ============================================================================
@@ -67,7 +73,6 @@ Deno.serve(async (req: Request) => {
 
   try {
     // 1. Webhook Authentication via Custom Secret
-    // Because Webhooks don't have user JWTs, we use a custom secret you set in the Dashboard.
     const authHeader = req.headers.get('Authorization')
     const webhookSecret = Deno.env.get('WEBHOOK_SECRET')
     
