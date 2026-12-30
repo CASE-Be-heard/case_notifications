@@ -1,6 +1,12 @@
 {
   "imports": {
     "firebase-admin": "npm:firebase-admin@11.11.0",
-    "postgres": "npm:postgres@3.4.4" 
+    "postgres": "npm:postgres@3.4.4"
+  },
+  "tasks": {
+    "check": "deno check case_push_notifications/index.ts",
+    "lint": "deno lint case_push_notifications",
+    "fmt": "deno fmt --check case_push_notifications",
+    "test": "deno test case_push_notifications/handler_test.ts"
   }
 }
